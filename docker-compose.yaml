@@ -2,10 +2,81 @@
 services:
   mongodb:
     image: mongo
+    container_name: mongodb
     environment:
       MONGO_INITDB_ROOT_USERNAME: root
       MONGO_INITDB_ROOT_PASSWORD: 1234
-    ports:
-      - "27017:27017"
     volumes:
       - ./mongo:/data/db
+
+  mongodb2:
+    image: mongo
+    container_name: mongodb2
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: root
+      MONGO_INITDB_ROOT_PASSWORD: 1234
+    volumes:
+      - ./mongo2:/data/db
+  
+  ms1:
+    image: node:25
+    container_name: ms1
+    working_dir: /app
+    volumes:
+      - ./ms-1:/app
+    command: sh -c "npm install && npm start"
+    depends_on:
+      -  mongodb
+    expose:
+      - "3000"
+  
+  ms1-1:
+    image: node:25
+    container_name: ms1-1
+    working_dir: /app
+    volumes:
+      - ./ms-1:/app
+    command: sh -c "npm install && npm start"
+    depends_on:
+      -  mongodb
+    expose:
+      - "3000"
+
+
+  ms2:
+    image: node:25
+    container_name: ms2
+    working_dir: /app
+    volumes:
+      - ./ms-2:/app
+    command: sh -c "npm install && npm start"
+    depends_on:
+      -  mongodb2
+    expose:
+      - "3000"
+
+
+  ms2-2:
+    image: node:25
+    container_name: ms2-2
+    working_dir: /app
+    volumes:
+      - ./ms-2:/app
+    command: sh -c "npm install && npm start"
+    depends_on:
+      -  mongodb2
+    expose:
+      - "3000"
+
+
+  nginx:
+    image: nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - ms1
+      - ms1-1
+      - ms2
+      - ms2-2

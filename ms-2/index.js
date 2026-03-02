@@ -11,9 +11,9 @@ app.use(express.json());
 app.use("/api/contacts",contactRoutes);
 
 
-mongoose.connect("mongodb://root:1234@localhost:27017")
+mongoose.connect("mongodb://root:1234@mongodb:27017")
 .then(
-    ()=> app.listen(3001,()=>console.log("servidor 2 corriendo"))
+    ()=> app.listen(3000,()=>console.log("servidor 2 corriendo"))
 ).catch(
     err=> console.error(err)
 );
